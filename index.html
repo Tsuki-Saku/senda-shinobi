@@ -1,0 +1,369 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#130e24">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&display=swap" rel="stylesheet">
+<title>Encargos Diarios: Senda Shinobi — Estado Físico</title>
+<link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+
+<div class="portrait-warning">📱 Gira el teléfono a horizontal para una mejor experiencia</div>
+
+<canvas id="particles-canvas"></canvas>
+
+<header class="top-header">
+  <div class="title-block">
+    <div class="crest-emblem">⚔</div>
+    <div>
+      <h1>ENCARGOS DIARIOS: SENDA SHINOBI</h1>
+      <p>Esquema 2 días entreno · 1 día descanso · Fin de semana de fútbol</p>
+    </div>
+  </div>
+
+  <div class="week-tracker" id="week-tracker">
+    <span class="week-label">📅 SEMANA:</span>
+    <span class="mission-counter" id="header-streak" style="margin-left:4px" title="Racha de días seguidos">🔥 0 días</span>
+    <span class="mission-counter streak-shield-badge" id="streak-shield-badge" title="Escudo de Racha (máx. 2): Protege tu racha automáticamente si faltas 1 día. Ganas +1 cada 7 días de racha." style="margin-left:4px; background:linear-gradient(135deg,#1e3a5f,#0f1c2e); border:1px solid #3b82f6; color:#93c5fd;">🛡️ <span id="shield-count">1</span></span>
+    <button class="btn-reset-week" id="btn-log-top" onclick="openLog()">📜 Bitácora</button>
+    <button class="snd-btn" id="btn-sound" onclick="toggleSound()" aria-label="Silenciar sonidos" title="Silenciar sonidos"></button>
+  </div>
+</header>
+
+<main class="main-grid">
+  <section class="divine-panel">
+    <div class="section-bar">
+      <h2>✦ MISIONES DE ENTRENAMIENTO Y MENTE</h2>
+      <span class="mission-counter" id="mission-counter">0 / 12 Completados</span>
+      <div class="q-tabs" role="group" aria-label="Filtrar encargos">
+        <button type="button" class="q-tab on" data-f="todas" aria-pressed="true" onclick="setQuestFilter('todas')">Todas</button>
+        <button type="button" class="q-tab" data-f="fuerza" aria-pressed="false" onclick="setQuestFilter('fuerza')">Fuerza</button>
+        <button type="button" class="q-tab" data-f="cardio" aria-pressed="false" onclick="setQuestFilter('cardio')">Cardio/Fútbol</button>
+        <button type="button" class="q-tab" data-f="mente" aria-pressed="false" onclick="setQuestFilter('mente')">Técnica/Mente</button>
+      </div>
+    </div>
+    <div class="quests-list" id="quests-list"></div>
+  </section>
+
+  <section class="divine-panel falna-panel codex">
+    <div class="codex-scroll">
+      <div class="codex-banner">
+        <span>✦ REGISTRO FÍSICO ✦</span>
+        <button type="button" class="btn-card-banner" onclick="openShareCard()" title="Generar y descargar Tarjeta de Estado Físico PNG">🎴 TARJETA PNG</button>
+        <span>ESTADO FÍSICO · AMÉRICA</span>
+      </div>
+
+      <div class="cx-top">
+        <div class="cx-fields">
+          <div class="codex-name-row">
+            <span class="tag-nombre" id="edit-name-btn" style="cursor:pointer" title="Editar nombre">Nombre ✎</span>
+            <h3 class="codex-name hot" id="profile-name" title="Ver Análisis Corporal">Kael</h3>
+          </div>
+          <div class="codex-alias-row">
+            <div class="codex-alias" id="profile-alias" style="cursor:pointer" title="Editar alias">«Implacable»</div>
+          </div>
+          <div class="cx-field"><div class="cx-lab">Pertenencia</div><div class="cx-val">América</div></div>
+          <div class="cx-field">
+            <div class="cx-lab">Constitución / Objetivo</div>
+            <select id="objetivo-select" class="cx-select" title="Cambiar rama física">
+              <option value="compacto">⚡ Compacto, Ágil y Explosivo</option>
+              <option value="potente">⚔ Alto, Fuerte y Potente</option>
+              <option value="equilibrado">☯ Atléticamente Equilibrado</option>
+            </select>
+          </div>
+          <div class="cx-field"><div class="cx-lab">Esquema</div><div class="cx-val">2 entreno · 1 descanso</div></div>
+          <div class="cx-field"><div class="cx-lab">Jornadas acumuladas</div><div class="cx-val" id="total-days-2">0</div></div>
+        </div>
+        <div class="cx-portrait hot" id="portrait-box" title="Ver foto en grande">
+          <div class="cx-ring"></div>
+          <div class="cx-kanji">忍</div>
+          <div class="cx-cap">SENDA SHINOBI</div>
+          <img class="cx-photo" id="profile-photo" alt="Foto de perfil" hidden>
+          <div class="cx-photo-actions" onclick="event.stopPropagation()">
+            <button type="button" class="cx-photo-btn cx-photo-del" id="photo-del" title="Quitar foto" aria-label="Quitar foto" onclick="removePhoto()" hidden>×</button>
+            <button type="button" class="cx-photo-btn" title="Generar Tarjeta Falna PNG" aria-label="Generar Tarjeta Falna PNG" onclick="openShareCard()">🎴</button>
+            <button type="button" class="cx-photo-btn" title="Cambiar foto" aria-label="Cambiar foto" onclick="document.getElementById('photo-file').click()">📷</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cx-low">
+        <div class="cx-status">
+          <div class="cx-lab">Estatus</div>
+          <div class="cx-levelrow">
+            <div class="cx-level"><span class="lv-pre">Nv.</span><span class="lv-num" id="falna-level">2</span></div>
+            <div class="rank-global">
+              <div class="seal rk-H" id="rank-seal"><span id="rank-letter">H</span></div>
+              <div class="seal-info"><small>RANGO GLOBAL</small><b id="rank-pts">1630</b><em>PTS</em><span class="prev-pts" id="rank-prev"></span></div>
+            </div>
+          </div>
+          <div class="cx-stats" id="stats-list"></div>
+        </div>
+        <div class="cx-side">
+          <div class="cx-box"><div class="cx-lab">Dominio del Tao (道)</div>
+            <div class="cx-box-body">
+              <div class="tao-stage" id="tao-stage"></div>
+              <div class="tao-bar"><u id="tao-fill"></u></div>
+              <div class="tao-meta"><span id="tao-next"></span><b id="tao-pct"></b></div>
+              <div class="tao-note">Equilibrio Yin-Yang activo: Control respiratorio, fuerza de core y recuperación</div>
+            </div>
+          </div>
+          <div class="cx-box grow"><div class="cx-lab" id="sk-count">Habilidades</div>
+            <div class="cx-box-body" id="skills-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="falna-actions">
+        <button class="btn-rankup" id="btn-rankup" onclick="openRankUpModal()" hidden>✦ ACTUALIZAR ESTADO: RANK UP DISPONIBLE ✦</button>
+        <button class="btn-ascension-confirm" id="btn-open-ascension-confirm" onclick="openAscensionConfirmModal()" hidden>⚔️ PRUEBA DE ASCENSO A NV. <span id="ascension-target-level"></span></button>
+        <button class="btn-claim" id="btn-claim" onclick="claimDailyReward()">COMPLETA AL MENOS 1 ENCARGO</button>
+        <button class="btn-futbol" onclick="registerFootball()">⚽ Registrar Partido de Fútbol (+Agilidad / +Resistencia)</button>
+        <div class="falna-footer">
+          <span>Jornadas acumuladas: <strong id="total-days">0</strong></span>
+          <span class="footer-links">
+            <button class="btn-clear-today btn-backup" onclick="exportProgress()">Exportar Progreso</button>
+            <button class="btn-clear-today btn-backup" onclick="document.getElementById('import-file').click()">Importar Progreso</button>
+            <button class="btn-clear-today btn-backup" onclick="resetToStart()">Nuevo Aventurero / Reiniciar</button>
+            <button class="btn-clear-today" onclick="clearToday()">Limpiar casillas de hoy</button>
+          </span>
+        </div>
+        <input type="file" id="import-file" accept=".json,application/json" hidden onchange="importProgress(event)">
+        <input type="file" id="photo-file" accept="image/*" hidden onchange="uploadPhoto(event)">
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-overlay" id="victory-modal">
+  <div class="modal-card">
+    <div class="modal-icons">🔥 🏆 ⚔</div>
+    <h2 id="summary-title">¡ENCARGO DIARIO COMPLETADO!</h2>
+    <p id="summary-text">Tu Estado Físico ha grabado el entrenamiento de hoy y actualizado tu progreso semanal.</p>
+    <div class="modal-rewards" id="summary-rewards"></div>
+    <div id="summary-extra"></div>
+    <button class="btn-modal-close" onclick="closeModal()">CONTINUAR</button>
+  </div>
+</div>
+
+<div class="modal-overlay ru-overlay" id="rankup-modal">
+  <div class="ru-flash"></div>
+  <div class="ru-circle"></div>
+  <div class="ru-card">
+    <div class="ru-sub">✦ ESTADO FÍSICO · ACTUALIZACIÓN DE ESTATUS ✦</div>
+    <h2 class="ru-title">¡SUBIDA DE RANGO (RANK UP)!</h2>
+    <div class="ru-lv-box">
+      <span class="ru-old" id="ru-old-lv">Nv. 2</span>
+      <span class="ru-arrow">➔</span>
+      <span class="ru-new" id="ru-new-lv">Nv. 3</span>
+    </div>
+    <p class="ru-desc" id="ru-desc"></p>
+    <div class="ru-skills" id="ru-skills"></div>
+    <button class="btn-modal-close" onclick="closeRankUpModal()">SELLAR NUEVO ESTATUS</button>
+  </div>
+</div>
+
+<!-- Ascension Confirmation Modal -->
+<div class="modal-overlay ascension-overlay" id="ascension-confirm-modal" onclick="if (event.target === this) closeAscensionConfirmModal()">
+  <div class="ascension-confirm-card">
+    <div class="ascension-confirm-icons">⚔️ 🔥 ⚔️</div>
+    <h2 class="ascension-confirm-title">⚔️ DESAFÍO DE ASCENSO A NIVEL <span id="ascension-confirm-level"></span></h2>
+    <p class="ascension-confirm-text">¿Estás seguro de aceptar el Desafío de Ascenso? Durante el evento solo aparecerán los ejercicios clave con exigencia superior.</p>
+    <div class="ascension-confirm-actions">
+      <button class="btn btn-seal-ascension" onclick="acceptAscensionChallenge()">SÍ, ACEPTAR DESAFÍO</button>
+      <button class="btn btn-postpone-ascension" onclick="closeAscensionConfirmModal()">NO, AÚN NO</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="body-modal" onclick="if (event.target === this) closeBody()">
+  <div class="body-card">
+    <button class="bd-x" onclick="closeBody()">✕</button>
+    <div class="bd-title"><span>❖</span> ANÁLISIS CORPORAL SHINOBI <span>❖</span></div>
+    <div class="bd-sub">• EVALUACIÓN DE DESEMPEÑO TÁCTICO •</div>
+    <div class="bd-stage" id="bd-stage">
+      <div class="bd-col" id="bd-left"></div>
+      <div class="bd-ninja">
+        <svg viewBox="0 0 260 431" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="tandenGlow"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#c084fc"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>
+            <radialGradient id="bdAura" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7c3aed" stop-opacity=".30"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
+            <linearGradient id="scanGrad" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#a855f7" stop-opacity="0"/><stop offset=".5" stop-color="#e9d5ff" stop-opacity=".9"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></linearGradient>
+          </defs>
+          <circle cx="130" cy="216" r="175" fill="url(#bdAura)"/>
+          <circle class="hud" cx="130" cy="216" r="150"/>
+          <circle class="hud dash" cx="130" cy="216" r="122"/>
+          <path class="hud" d="M10 216 H40 M220 216 H250 M130 20 V44"/>
+          <path class="hud br" d="M10 30 V10 H30 M230 10 H250 V30 M10 401 V421 H30 M230 421 H250 V401"/>
+          <ellipse class="hud" cx="130" cy="423" rx="112" ry="7"/>
+          <image id="ninja-body-img" href="" x="0" y="0" width="260" height="431" preserveAspectRatio="none"/>
+          <g class="zone" data-zone="legs"><path class="zg" d="M92 196 L70 235 L43 287 L37 328 L37 368 L12 408 L26 420 L57 410 L62 380 L90 316 L106 280 L130 263 L154 280 L170 316 L198 380 L203 410 L234 420 L248 408 L223 368 L223 328 L217 287 L190 235 L168 196 Z"/></g>
+          <g class="zone" data-zone="torso">
+            <path class="zg" d="M80 90 L180 90 L166 192 L94 192 Z"/>
+            <circle class="tanden" cx="130" cy="205" r="17" fill="url(#tandenGlow)"/>
+            <circle class="tn-ring" cx="130" cy="205" r="11" stroke-dasharray="2 3"/>
+            <circle cx="130" cy="205" r="2.6" fill="#ffffff"/>
+          </g>
+          <g class="zone" data-zone="arms">
+            <path class="zg" d="M70 90 L36 148 L36 170 L60 175 L95 148 L109 124 L90 108 Z"/>
+            <path class="zg" d="M190 90 L224 148 L224 170 L200 175 L165 148 L151 124 L170 108 Z"/>
+          </g>
+          <g class="zone" data-zone="head"><ellipse class="zg" cx="130" cy="46" rx="26" ry="34"/></g>
+          <circle id="a-head" cx="105" cy="38" r="3" fill="transparent"/>
+          <circle id="a-arms" cx="42" cy="158" r="3" fill="transparent"/>
+          <circle id="a-torso" cx="165" cy="190" r="3" fill="transparent"/>
+          <circle id="a-legs" cx="204" cy="288" r="3" fill="transparent"/>
+          <rect class="scan" x="22" y="12" width="216" height="1.4" fill="url(#scanGrad)"/>
+        </svg>
+      </div>
+      <div class="bd-col r" id="bd-right"></div>
+      <svg class="bd-lines" id="bd-lines"></svg>
+    </div>
+    <div class="bd-diag">
+      <div class="bd-dh"><span>❖ DIAGNÓSTICO SHINOBI</span><span class="bd-state" id="bd-state"></span></div>
+      <div class="bd-bal"><span id="bd-bal-lbl"></span><div class="bd-bar"><u id="bd-bal-fill"></u></div></div>
+      <div class="bd-dtext" id="bd-dtext"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="log-modal" onclick="if (event.target === this) closeLog()">
+  <div class="modal-card log-card">
+    <div class="modal-icons">📜</div>
+    <h2>BITÁCORA SHINOBI</h2>
+    <div id="log-body"></div>
+    <button class="btn-modal-close" onclick="closeLog()">CERRAR</button>
+  </div>
+</div>
+
+<div class="skm-overlay" id="reset-modal">
+  <div class="skm-card" role="alertdialog" aria-modal="true" aria-labelledby="reset-text">
+    <p id="reset-text"></p>
+    <div class="reset-btns">
+      <button type="button" onclick="closeReset()">Cancelar</button>
+      <button type="button" class="danger" id="reset-ok" onclick="confirmReset()">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<div class="skm-overlay" id="skill-modal" onclick="if (event.target === this) closeSkill()">
+  <div class="skm-card" role="dialog" aria-modal="true" aria-labelledby="skm-name">
+    <button type="button" class="skm-close" id="skm-close" aria-label="Cerrar" onclick="closeSkill()">✕</button>
+    <div class="skm-type" id="skm-type"></div>
+    <h3 id="skm-name"></h3>
+    <h4>Descripción / Efecto Real</h4><p id="skm-desc"></p>
+    <h4>Nivel de Obtención</h4><p id="skm-when"></p>
+    <h4>Entrenamientos Relacionados</h4><ul id="skm-train"></ul>
+  </div>
+</div>
+
+<div class="skm-overlay" id="archive-modal" onclick="if (event.target === this) closeArchive()">
+  <div class="skm-card arch-card" role="dialog" aria-modal="true" aria-labelledby="arch-title">
+    <button type="button" class="skm-close" aria-label="Cerrar" onclick="closeArchive()">✕</button>
+    <div class="arch-banner">✦ REGISTRO FÍSICO · CRÓNICA DE ENTRENAMIENTO ✦</div>
+    <h3 class="arch-title" id="arch-title">Estados de Niveles Anteriores</h3>
+    <div class="arch-sub" id="arch-sub"></div>
+    <div class="arch-list" id="arch-list"></div>
+    <button type="button" class="arch-btn" onclick="closeArchive()">CERRAR ARCHIVO</button>
+  </div>
+</div>
+
+<div class="ob-overlay" id="onboarding-modal">
+  <div class="ob-card" role="dialog" aria-modal="true" aria-labelledby="ob-title">
+    <div class="ob-banner">✦ AMÉRICA · REGISTRO DE ESTADO FÍSICO ✦</div>
+    <h2 class="ob-title" id="ob-title">Despertar del Shinobi</h2>
+    <p class="ob-sub">Configura tu punto de partida real antes de sellar tu Estado Físico.</p>
+
+    <div class="ob-field">
+      <label for="ob-name">Nombre del Aventurero</label>
+      <input type="text" id="ob-name" class="ob-input" maxlength="22" placeholder="Ej. Kael">
+    </div>
+
+    <div class="ob-field">
+      <label for="ob-alias">Título / Alias</label>
+      <input type="text" id="ob-alias" class="ob-input" maxlength="36" placeholder="Ej. Implacable">
+    </div>
+
+    <div class="ob-field">
+      <label for="ob-exp">1. Estado Físico Actual (Nivel Inicial)</label>
+      <select id="ob-exp" class="ob-select">
+        <option value="principiante">🌱 Principiante — Primera vez / Retomando (Nv. 1)</option>
+        <option value="intermedio" selected>⚔ Intermedio — Activo / Entrena ocasionalmente (Nv. 2)</option>
+        <option value="avanzado">🔥 Avanzado — Ya entrena / Busca disciplina máxima (Nv. 3)</option>
+      </select>
+    </div>
+
+    <div class="ob-field">
+      <label for="ob-goal">2. Constitución / Objetivo Físico</label>
+      <select id="ob-goal" class="ob-select">
+        <option value="compacto">⚡ Compacto, Ágil y Explosivo</option>
+        <option value="potente">⚔ Alto, Fuerte y Potente</option>
+        <option value="equilibrado">☯ Atléticamente Equilibrado</option>
+      </select>
+      <div class="ob-branch-desc" id="ob-branch-desc"></div>
+    </div>
+
+    <div class="ob-rules">
+      <div>⚔ <strong>Ritmo Real:</strong> Entrena Lunes, Martes, Jueves y Viernes; descansa activo los Miércoles y juega Fútbol el fin de semana.</div>
+      <div>🔥 <strong>Disciplina:</strong> Una jornada sellada por día. Si faltas en días obligatorios, el <em>Óxido Shinobi</em> reducirá tu forma física.</div>
+      <div>⬆ <strong>Rank Up (Tope Nv. 10):</strong> Al llegar a <strong>Rango D (500+ PTS)</strong> en cualquier atributo podrás actualizar tu nivel.</div>
+    </div>
+
+    <button type="button" class="ob-btn" id="ob-start-btn">✦ GRABAR ESTADO FÍSICO ✦</button>
+  </div>
+</div>
+
+<div class="skm-overlay" id="crop-modal">
+  <div class="skm-card arch-card crop-card" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+    <div class="arch-banner">✦ RETRATO DE AVENTURERO · ENCUADRE ✦</div>
+    <h3 class="arch-title" id="crop-title">Ajustar Foto de Perfil</h3>
+    <div class="crop-hint">Arrastra la imagen para centrarla y ajusta el zoom</div>
+    <div class="crop-box" id="crop-box">
+      <canvas id="crop-canvas" width="800" height="800"></canvas>
+      <div class="crop-grid"></div>
+    </div>
+    <div class="crop-controls">
+      <span>🔍 Zoom</span>
+      <input type="range" id="crop-zoom" min="1" max="3" step="0.02" value="1">
+      <span id="crop-zoom-val">1.0x</span>
+    </div>
+    <div class="crop-btns">
+      <button type="button" class="crop-cancel" id="crop-cancel-btn">Cancelar</button>
+      <button type="button" class="crop-save" id="crop-save-btn">✦ GUARDAR RETRATO</button>
+    </div>
+  </div>
+</div>
+
+<div class="pv-overlay" id="photo-viewer">
+  <button type="button" class="pv-close" id="pv-close-btn" aria-label="Cerrar vista previa">✕</button>
+  <div class="pv-wrap">
+    <img class="pv-img" id="pv-img" alt="Retrato ampliado">
+    <div class="pv-caption" id="pv-caption"></div>
+  </div>
+</div>
+
+<div class="skm-overlay" id="card-modal" onclick="if (event.target === this) closeShareCard()">
+  <div class="skm-card arch-card card-modal" role="dialog" aria-modal="true" aria-labelledby="card-title">
+    <button type="button" class="skm-close" aria-label="Cerrar" onclick="closeShareCard()">✕</button>
+    <div class="arch-banner">✦ AMÉRICA · REGISTRO OFICIAL DE RENDIMIENTO ✦</div>
+    <h3 class="arch-title" id="card-title">Tarjeta de Estado Físico</h3>
+    <div class="card-preview-wrap">
+      <img id="share-card-img" alt="Vista previa de Tarjeta Falna">
+    </div>
+    <div class="card-actions">
+      <button type="button" class="arch-btn" id="btn-download-card">⬇ DESCARGAR TARJETA PNG</button>
+      <button type="button" class="arch-btn btn-sec" onclick="closeShareCard()">CERRAR</button>
+    </div>
+  </div>
+</div>
+
+<script src="./js/assets.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
+
